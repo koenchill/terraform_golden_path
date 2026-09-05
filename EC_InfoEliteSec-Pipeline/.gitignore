@@ -1,0 +1,5 @@
+# ignore all files in the .terraform/ folder
+.terraform/
+
+# ignore .terraform.lock.hcl
+.terraform.lock.hcl
