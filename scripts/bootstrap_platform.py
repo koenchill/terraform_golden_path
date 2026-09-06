@@ -15,6 +15,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PIPELINE = ROOT / "infra" / "terraform" / "pipeline"
+PROVIDER = PIPELINE / "provider.tf"
+S3_BACKEND = 'backend "s3" {}'
+LOCAL_BACKEND = 'backend "local" {\n    path = "bootstrap.tfstate"\n  }'
 
 
 def run(args: list[str], cwd: Path) -> None:
@@ -30,19 +33,25 @@ def main() -> None:
     if not args.yes:
         sys.exit("Refusing to apply. Re-run with --yes after reviewing infra/terraform/DEPLOY.md.")
 
-    run(["terraform", "init", "-backend=false", "-input=false"], PIPELINE)
-    run(["terraform", "validate"], PIPELINE)
-    run(["terraform", "apply", "-input=false", "-auto-approve"], PIPELINE)
-
-    bucket = subprocess.check_output(
-        ["terraform", "output", "-raw", "state_bucket_id"], cwd=PIPELINE, text=True
-    ).strip()
-    table = subprocess.check_output(
-        ["terraform", "output", "-raw", "state_lock_table_name"], cwd=PIPELINE, text=True
-    ).strip()
-    role = subprocess.check_output(
-        ["terraform", "output", "-raw", "github_actions_role_arn"], cwd=PIPELINE, text=True
-    ).strip()
+    original = PROVIDER.read_text(encoding="utf-8")
+    if S3_BACKEND not in original:
+        sys.exit(f"Expected {S3_BACKEND!r} in {PROVIDER}")
+    PROVIDER.write_text(original.replace(S3_BACKEND, LOCAL_BACKEND, 1), encoding="utf-8")
+    try:
+        run(["terraform", "init", "-reconfigure", "-input=false"], PIPELINE)
+        run(["terraform", "validate"], PIPELINE)
+        run(["terraform", "apply", "-input=false", "-auto-approve"], PIPELINE)
+        bucket = subprocess.check_output(
+            ["terraform", "output", "-raw", "state_bucket_id"], cwd=PIPELINE, text=True
+        ).strip()
+        table = subprocess.check_output(
+            ["terraform", "output", "-raw", "state_lock_table_name"], cwd=PIPELINE, text=True
+        ).strip()
+        role = subprocess.check_output(
+            ["terraform", "output", "-raw", "github_actions_role_arn"], cwd=PIPELINE, text=True
+        ).strip()
+    finally:
+        PROVIDER.write_text(original, encoding="utf-8")
 
     backend = PIPELINE / "backend.hcl"
     backend.write_text(
