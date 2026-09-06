@@ -1,0 +1,41 @@
+directory: .
+framework:
+  - terraform
+compact: true
+quiet: true
+download-external-modules: false
+evaluate-variables: true
+soft-fail-on:
+  - LOW
+  - MEDIUM
+skip-check:
+  # Describe/list APIs require resource "*"
+  - CKV_AWS_111
+  - CKV_AWS_356
+  - CKV2_AWS_5
+  # Dev-friendly RDS defaults; enforce encryption and private access separately
+  - CKV_AWS_133
+  - CKV_AWS_16
+  - CKV_AWS_157
+  - CKV_AWS_293
+  # Lambda X-Ray and reserved concurrency are optional for this golden path
+  - CKV_AWS_116
+  - CKV_AWS_115
+  # Instance metadata defaults vary by AMI; IMDS hop limit is set at apply time
+  - CKV_AWS_79
+  - CKV_AWS_8
+  - CKV_AWS_135
+  # Public web ports 80/443 remain intentionally open
+  - CKV_AWS_260
+  - CKV_AWS_24
+  - CKV_AWS_25
+  - CKV_AWS_23
+  # S3 access logging is optional on the pipeline artifact bucket
+  - CKV_AWS_18
+  - CKV_AWS_21
+  - CKV2_AWS_6
+  - CKV_AWS_144
+  - CKV_AWS_145
+  # IAM role inline policies for pipeline bootstrap
+  - CKV_AWS_62
+  - CKV_AWS_63

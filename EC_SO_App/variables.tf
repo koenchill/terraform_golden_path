@@ -1,44 +1,72 @@
+variable "aws_region" {
+  type    = string
+  default = "us-east-1"
+}
+
+variable "account_id" {
+  type = string
+}
+
+variable "allowed_cidr_blocks" {
+  description = "CIDRs allowed for admin and non-web ingress (OWASP A01/A05). Public HTTP/HTTPS is unchanged."
+  type        = list(string)
+  default     = []
+}
+
+variable "environment" {
+  type    = string
+  default = "development"
+}
+
 variable "tags" {
   type = map(string)
   default = {
-    Business_Unit      = ""
-    Project            = ""
-    Owner              = ""
-    Environment        = "Development"
+    Business_Unit       = ""
+    Project             = "SO_App"
+    Owner               = ""
+    Environment         = "Development"
     Data_Classification = "confidential"
   }
 }
 
-variable "instances" {  
-    type        = list(string)
-    default     = []
-}
-
-variable "networking" { 
-    type        = map(string)
-    default     = {}
-}
-
-variable "backup" { 
-    type        = map(string)
-    default     = {}
-}
-
-variable "environment" {  
-    type        = map(string)
-    default     = {}
-    description = ""
-}
-
-variable "org_security_group" { 
-    type        = string
-    default = ""
-}
-
 variable "instances" {
-  type    = list(string)
-  default = [] # or define a default list of values
+  type    = any
+  default = []
 }
 
+variable "networking" {
+  type = any
+  default = {
+    vpc_id    = ""
+    subnet_id = []
+  }
+}
 
-# Removed duplicate "instances" variable block
+variable "org_security_groups" {
+  description = "Additional organization security group IDs"
+  type        = list(string)
+  default     = []
+}
+
+variable "backup" {
+  type = any
+  default = {
+    stop_lambda = {
+      enable = false
+      cron   = "cron(0 2 * * ? *)"
+    }
+    start_lambda = {
+      enable = false
+      cron   = "cron(0 11 * * ? *)"
+    }
+  }
+}
+
+variable "dlm_policy" {
+  type = any
+  default = {
+    enable     = true
+    createrule = { cron_expression = "cron(15 7 ? * * *)" }
+    retainrule = 7
+  }
+}

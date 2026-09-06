@@ -1,55 +1,69 @@
-variable "console_instances" {
-    default = []
-}
-
-variable "db_instances" {
-    default = []
-}
-
-variable "on-prem_scanners" {
-    default = []
-}
-
-variable "vpc_id" {
-    type = string
-    default = ""
+variable "aws_region" {
+  type    = string
+  default = "us-east-1"
 }
 
 variable "account_id" {
-    type = string
-    default = ""
+  type = string
+}
+
+variable "allowed_cidr_blocks" {
+  description = "CIDRs allowed for admin and non-web ingress (OWASP A01/A05). Public HTTP/HTTPS is unchanged."
+  type        = list(string)
+  default     = []
+}
+
+variable "vpc_id" {
+  type = string
 }
 
 variable "environment" {
-  type = string
-    default = ""
+  type    = string
+  default = "development"
 }
 
 variable "security_group" {
-    default = []
+  type    = list(string)
+  default = []
 }
 
 variable "tags" {
-    default = {
-        Business_Unit = ""
-        Environment = ""
-        Owner = ""
-        Project = ""
-        backup_status = "dbprotect_daily_backup"
-    }
+  type = map(string)
+  default = {
+    Business_Unit = ""
+    Environment   = ""
+    Owner         = ""
+    Project       = "DBProtect"
+    backup_status = "dbprotect_daily_backup"
+  }
+}
+
+variable "console_instances" {
+  type    = any
+  default = []
 }
 
 variable "dlm_policy" {
-    description = "DLM policy"
-    type = any
+  type = any
+  default = {
+    enable     = true
+    createrule = { cron_expression = "cron(15 7 ? * * *)" }
+    retainrule = 7
+  }
 }
 
 variable "start_instance_lambda" {
-    description = "Turning on instances with cron"
-    type = any
+  type = any
+  default = {
+    enable = false
+    cron   = "cron(0 11 * * ? *)"
+  }
 }
 
 variable "stop_instance_lambda" {
-    description = "Turning off instances with cron"
-    type = any
+  type = any
+  default = {
+    enable = false
+    cron   = "cron(0 2 * * ? *)"
+  }
 }

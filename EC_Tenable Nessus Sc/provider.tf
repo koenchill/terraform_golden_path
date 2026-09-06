@@ -1,21 +1,25 @@
 terraform {
-  required_providers {
-    aws = {
-        source = "hashicorp/aws"
-        version = "~> 4.16"
-        }
-    }
-  }
-  backend "s3" { 
-  }
-
   required_version = ">= 1.2.0"
 
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 4.16"
+    }
+    archive = {
+      source  = "hashicorp/archive"
+      version = ">= 2.0"
+    }
+  }
+
+  backend "s3" {}
+}
 
 provider "aws" {
-    assume_role {
-        role_arn = "arn:aws:iam::${var.account_id}:role/TerraformDeploymentRole"
-        session_name = "terraform"
-    }
-        region = "${var.region != null ? var.region : "us-east-1"}"
-    }
+  region = var.aws_region
+
+  assume_role {
+    role_arn     = "arn:aws:iam::${var.account_id}:role/TerraformDeploymentRole"
+    session_name = "terraform"
+  }
+}
