@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   security-events: write
   pull-requests: write
 
@@ -66,13 +67,14 @@ jobs:
           output_file_path: console,checkov.sarif
           soft_fail: false
       - name: Upload Checkov SARIF
-        if: always()
+        if: always() && hashFiles('checkov.sarif') != ''
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: checkov.sarif
           category: checkov-sast
       - name: Trivy IaC / misconfig SAST
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: .
@@ -87,7 +89,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Trivy filesystem SCA
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -97,7 +99,8 @@ jobs:
           format: sarif
           output: trivy-sca.sarif
       - name: Upload Trivy SARIF
-        if: always()
+        if: always() && hashFiles('trivy-sca.sarif') != ''
+        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: trivy-sca.sarif
@@ -114,7 +117,9 @@ jobs:
         run: |
           curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz
           sudo mv gitleaks /usr/local/bin/
-      - name: Gitleaks
+      - name: Gitleaks current tree
+        run: gitleaks detect --source . --no-git --verbose --redact --exit-code 1 --config .gitleaks.toml
+      - name: Gitleaks git history
         run: gitleaks detect --source . --verbose --redact --exit-code 1 --config .gitleaks.toml
 
   owasp-iac:
