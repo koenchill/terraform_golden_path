@@ -6,6 +6,8 @@ locals {
   }
 }
 
+data "aws_caller_identity" "current" {}
+
 module "state_bucket" {
   source         = "./Modules/S3Bucket"
   bucket_name    = var.state_bucket_name
@@ -13,10 +15,24 @@ module "state_bucket" {
   tags           = var.tags
 }
 
+data "aws_iam_policy_document" "terraform_lock_key" {
+  statement {
+    sid       = "EnableAccountRoot"
+    actions   = ["kms:*"]
+    resources = ["*"]
+
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
+    }
+  }
+}
+
 resource "aws_kms_key" "terraform_lock" {
   description             = "CMK for the Terraform state lock table"
   deletion_window_in_days = 30
   enable_key_rotation     = true
+  policy                  = data.aws_iam_policy_document.terraform_lock_key.json
   tags                    = var.tags
 }
 
