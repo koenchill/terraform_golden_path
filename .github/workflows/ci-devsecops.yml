@@ -74,6 +74,7 @@ jobs:
           sarif_file: checkov.sarif
           category: checkov-sast
       - name: Trivy IaC / misconfig SAST
+        if: always()
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
@@ -115,8 +116,9 @@ jobs:
           fetch-depth: 0
       - name: Install Gitleaks
         run: |
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz
-          sudo mv gitleaks /usr/local/bin/
+          mkdir -p "$RUNNER_TEMP/gitleaks"
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz -C "$RUNNER_TEMP/gitleaks"
+          sudo mv "$RUNNER_TEMP/gitleaks/gitleaks" /usr/local/bin/
       - name: Gitleaks current tree
         run: gitleaks detect --source . --no-git --verbose --redact --exit-code 1 --config .gitleaks.toml
       - name: Gitleaks git history
