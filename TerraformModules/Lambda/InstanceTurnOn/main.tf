@@ -57,7 +57,7 @@ resource "aws_lambda_function" "this" {
   source_code_hash = data.archive_file.lambda.output_base64sha256
   role             = aws_iam_role.this.arn
   handler          = "index.handler"
-  runtime          = "python3.9"
+  runtime          = "python3.12"
   timeout          = 60
 
   environment {

@@ -7,11 +7,51 @@ updates:
     open-pull-requests-limit: 5
 
   - package-ecosystem: terraform
-    directory: /TerraformModules
+    directory: /infra/terraform/pipeline
     schedule:
       interval: weekly
 
-  - package-ecosystem: pip
-    directory: /
+  - package-ecosystem: terraform
+    directory: /infra/terraform/stacks/EC_Archer
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directory: /infra/terraform/stacks/EC_Broadcom
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directory: /infra/terraform/stacks/EC_DBProtect
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directory: /infra/terraform/stacks/EC_IRTPortal
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directory: /infra/terraform/stacks/EC_SO_App
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directory: /infra/terraform/stacks/EC_SharedServices
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directory: "/infra/terraform/stacks/EC_Tenable Nessus Sc"
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: terraform
+    directory: /infra/terraform/stacks/EC_Tenable Nessus-With-AMI
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /infra/docker/ci-scanner
     schedule:
       interval: weekly
