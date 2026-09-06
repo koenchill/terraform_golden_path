@@ -37,7 +37,7 @@ def iter_tf_files() -> list[Path]:
 
 
 def check_sanitizer_present() -> list[str]:
-    sg = ROOT / "TerraformModules" / "SecurityGroup" / "security_group.tf"
+    sg = ROOT / "infra" / "terraform" / "modules" / "SecurityGroup" / "security_group.tf"
     text = sg.read_text(encoding="utf-8") if sg.exists() else ""
     missing = [marker for marker in SANITIZER_MARKERS if marker not in text]
     if missing or not sg.exists():
@@ -50,7 +50,7 @@ def check_sanitizer_present() -> list[str]:
 
 def check_restricted_ports(path: Path, text: str) -> list[str]:
     findings: list[str] = []
-    if path.as_posix().endswith("TerraformModules/SecurityGroup/security_group.tf"):
+    if path.as_posix().endswith("infra/terraform/modules/SecurityGroup/security_group.tf"):
         return findings
 
     blocks = re.split(r"\n\s*\{", text)

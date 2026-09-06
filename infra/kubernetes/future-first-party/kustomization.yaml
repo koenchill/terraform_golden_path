@@ -1,0 +1,8 @@
+# Not deployed. Reserved for a future first-party service only.
+# Current InfoSec stacks stay on Terraform-managed EC2.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: []
+commonLabels:
+  app.kubernetes.io/part-of: terraform-golden-path
+  app.kubernetes.io/managed-by: reserved

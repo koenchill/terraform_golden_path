@@ -7,7 +7,7 @@ locals {
 }
 
 module "db_instances" {
-  source             = "../TerraformModules/EC2_Instance"
+  source             = "../../modules/EC2_Instance"
   count              = length(var.db_instances)
   subnet_id          = var.db_instances[count.index].subnet_id
   instance_type      = var.db_instances[count.index].instance_type
@@ -26,7 +26,7 @@ module "db_instances" {
 }
 
 module "web_instances" {
-  source             = "../TerraformModules/EC2_Instance"
+  source             = "../../modules/EC2_Instance"
   count              = length(var.web_instances)
   subnet_id          = var.web_instances[count.index].subnet_id
   instance_type      = var.web_instances[count.index].instance_type
@@ -45,7 +45,7 @@ module "web_instances" {
 }
 
 module "services_instances" {
-  source             = "../TerraformModules/EC2_Instance"
+  source             = "../../modules/EC2_Instance"
   count              = length(var.services_instances)
   subnet_id          = var.services_instances[count.index].subnet_id
   instance_type      = var.services_instances[count.index].instance_type
@@ -64,7 +64,7 @@ module "services_instances" {
 }
 
 module "web_security_group" {
-  source              = "../TerraformModules/SecurityGroup"
+  source              = "../../modules/SecurityGroup"
   allowed_cidr_blocks = var.allowed_cidr_blocks
   vpc_id              = var.vpc_id
   team_name           = var.tags.Project
@@ -115,7 +115,7 @@ module "web_security_group" {
 }
 
 module "services_security_group" {
-  source              = "../TerraformModules/SecurityGroup"
+  source              = "../../modules/SecurityGroup"
   allowed_cidr_blocks = var.allowed_cidr_blocks
   vpc_id              = var.vpc_id
   team_name           = var.tags.Project
@@ -159,7 +159,7 @@ module "services_security_group" {
 }
 
 module "db_security_group" {
-  source              = "../TerraformModules/SecurityGroup"
+  source              = "../../modules/SecurityGroup"
   allowed_cidr_blocks = var.allowed_cidr_blocks
   vpc_id              = var.vpc_id
   team_name           = var.tags.Project
@@ -196,13 +196,13 @@ module "db_security_group" {
 }
 
 module "dlm_lifecycle_role" {
-  source = "../TerraformModules/DLMLifecycleRole"
+  source = "../../modules/DLMLifecycleRole"
   name   = "archer-dlm-lifecycle-role"
   tags   = var.tags
 }
 
 module "archer_backup" {
-  source             = "../TerraformModules/DLMPolicy"
+  source             = "../../modules/DLMPolicy"
   execution_role_arn = module.dlm_lifecycle_role.arn
   name               = "ArcherBackup"
   target_tag         = "appbackup"
@@ -213,7 +213,7 @@ module "archer_backup" {
 }
 
 module "lambda_stop_instances" {
-  source        = "../TerraformModules/Lambda/InstanceShutOff"
+  source        = "../../modules/Lambda/InstanceShutOff"
   function_name = "archer-instance-shutoff"
   instances     = local.instance_ids
   cron          = var.stop_instance_lambda.cron
@@ -223,7 +223,7 @@ module "lambda_stop_instances" {
 }
 
 module "lambda_start_instances" {
-  source        = "../TerraformModules/Lambda/InstanceTurnOn"
+  source        = "../../modules/Lambda/InstanceTurnOn"
   function_name = "archer-instance-turnon"
   instances     = local.instance_ids
   cron          = var.start_instance_lambda.cron
@@ -233,7 +233,7 @@ module "lambda_start_instances" {
 }
 
 module "secrets_manager" {
-  source        = "../TerraformModules/SecretsManager"
+  source        = "../../modules/SecretsManager"
   count         = length(var.app_secrets) > 0 ? 1 : 0
   name          = "archer-app-secrets"
   description   = "Archer application secrets"

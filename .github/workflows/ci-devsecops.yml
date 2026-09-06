@@ -28,15 +28,15 @@ jobs:
       fail-fast: false
       matrix:
         stack:
-          - EC_Archer
-          - EC_Broadcom
-          - EC_DBProtect
-          - EC_IRTPortal
-          - EC_SO_App
-          - EC_SharedServices
-          - EC_Tenable Nessus Sc
-          - EC_Tenable Nessus-With-AMI
-          - EC_InfoEliteSec-Pipeline
+          - infra/terraform/stacks/EC_Archer
+          - infra/terraform/stacks/EC_Broadcom
+          - infra/terraform/stacks/EC_DBProtect
+          - infra/terraform/stacks/EC_IRTPortal
+          - infra/terraform/stacks/EC_SO_App
+          - infra/terraform/stacks/EC_SharedServices
+          - infra/terraform/stacks/EC_Tenable Nessus Sc
+          - infra/terraform/stacks/EC_Tenable Nessus-With-AMI
+          - infra/terraform/pipeline
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3

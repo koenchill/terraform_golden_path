@@ -1,5 +1,5 @@
 module "console_instances" {
-  source             = "../TerraformModules/EC2_Instance"
+  source             = "../../modules/EC2_Instance"
   count              = length(var.console_instances)
   subnet_id          = var.console_instances[count.index].subnet_id
   instance_type      = var.console_instances[count.index].instance_type
@@ -18,7 +18,7 @@ module "console_instances" {
 }
 
 module "console_security_group" {
-  source              = "../TerraformModules/SecurityGroup"
+  source              = "../../modules/SecurityGroup"
   allowed_cidr_blocks = var.allowed_cidr_blocks
   vpc_id              = var.vpc_id
   team_name           = var.tags.Project
@@ -55,13 +55,13 @@ module "console_security_group" {
 }
 
 module "dlm_lifecycle_role" {
-  source = "../TerraformModules/DLMLifecycleRole"
+  source = "../../modules/DLMLifecycleRole"
   name   = "dlm-lifecycle-role-dbprotect"
   tags   = var.tags
 }
 
 module "dbprotect_backup" {
-  source             = "../TerraformModules/DLMPolicy"
+  source             = "../../modules/DLMPolicy"
   execution_role_arn = module.dlm_lifecycle_role.arn
   name               = "DBProtectDailyBackup"
   target_tag         = "dbprotect_daily_backup"
@@ -72,7 +72,7 @@ module "dbprotect_backup" {
 }
 
 module "lambda_stop_instances" {
-  source        = "../TerraformModules/Lambda/InstanceShutOff"
+  source        = "../../modules/Lambda/InstanceShutOff"
   function_name = "dbprotect-instance-shutoff"
   instances     = [for inst in module.console_instances : inst.id]
   cron          = var.stop_instance_lambda.cron
@@ -82,7 +82,7 @@ module "lambda_stop_instances" {
 }
 
 module "lambda_start_instances" {
-  source        = "../TerraformModules/Lambda/InstanceTurnOn"
+  source        = "../../modules/Lambda/InstanceTurnOn"
   function_name = "dbprotect-instance-turnon"
   instances     = [for inst in module.console_instances : inst.id]
   cron          = var.start_instance_lambda.cron

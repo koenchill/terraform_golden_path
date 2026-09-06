@@ -1,5 +1,5 @@
 module "instances" {
-  source             = "../TerraformModules/EC2_Instance"
+  source             = "../../modules/EC2_Instance"
   count              = length(var.instances)
   subnet_id          = var.instances[count.index].subnet_id
   instance_type      = var.instances[count.index].instance_type
@@ -18,12 +18,12 @@ module "instances" {
 }
 
 module "security_group" {
-  source              = "../TerraformModules/SecurityGroup"
+  source              = "../../modules/SecurityGroup"
   allowed_cidr_blocks = var.allowed_cidr_blocks
   vpc_id              = var.vpc_id
   team_name           = var.team_name
-  name                = "Tenable_Nessus_SG"
-  description         = "Security group for Tenable Nessus"
+  name                = "Tenable_SG"
+  description         = "Security group for Tenable Security Center"
   tags                = var.tags
 
   ingress_rules = [
@@ -40,6 +40,13 @@ module "security_group" {
       to_port     = 443
       protocol    = "tcp"
       cidr_blocks = ["0.0.0.0/0"]
+    },
+    {
+      description = "Application"
+      from_port   = 8000
+      to_port     = 8000
+      protocol    = "tcp"
+      cidr_blocks = ["0.0.0.0/0"]
     }
   ]
 
@@ -54,28 +61,39 @@ module "security_group" {
   ]
 }
 
-module "nessus_ami" {
-  source                  = "../TerraformModules/AMI/AMI_From_Instance"
-  count                   = length(module.instances) > 0 && try(var.ami.name, "") != "" ? 1 : 0
-  name                    = var.ami.name
-  source_instance_id      = module.instances[0].id
-  snapshot_without_reboot = lookup(var.ami, "snapshot_without_reboot", true)
-  tags                    = var.tags
-}
-
 module "dlm_lifecycle_role" {
-  source = "../TerraformModules/DLMLifecycleRole"
-  name   = "tenable-nessus-dlm-lifecycle-role"
+  source = "../../modules/DLMLifecycleRole"
+  name   = "tenable-sc-dlm-lifecycle-role"
   tags   = var.tags
 }
 
 module "tenable_backup" {
-  source             = "../TerraformModules/DLMPolicy"
+  source             = "../../modules/DLMPolicy"
   execution_role_arn = module.dlm_lifecycle_role.arn
-  name               = "TenableNessusBackup"
+  name               = "TenableSCBackup"
   target_tag         = "appbackup"
   tags               = var.tags
   enable             = var.dlm_policy.enable
   createrule         = var.dlm_policy.createrule
   retainrule         = var.dlm_policy.retainrule
+}
+
+module "lambda_stop_instances" {
+  source        = "../../modules/Lambda/InstanceShutOff"
+  function_name = "tenable-sc-instance-shutoff"
+  instances     = [for inst in module.instances : inst.id]
+  cron          = var.stop_instance_lambda.cron
+  account_id    = var.account_id
+  tags          = var.tags
+  enable        = var.stop_instance_lambda.enable && length(module.instances) > 0
+}
+
+module "lambda_start_instances" {
+  source        = "../../modules/Lambda/InstanceTurnOn"
+  function_name = "tenable-sc-instance-turnon"
+  instances     = [for inst in module.instances : inst.id]
+  cron          = var.start_instance_lambda.cron
+  account_id    = var.account_id
+  tags          = var.tags
+  enable        = var.start_instance_lambda.enable && length(module.instances) > 0
 }

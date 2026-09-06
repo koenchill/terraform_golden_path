@@ -1,5 +1,5 @@
 module "instances" {
-  source             = "../TerraformModules/EC2_Instance"
+  source             = "../../modules/EC2_Instance"
   count              = length(var.instances)
   security_group_ids = concat([module.app_security_group.id], var.org_security_groups)
   instance_type      = lookup(var.instances[count.index], "instance_type", null)
@@ -19,7 +19,7 @@ module "instances" {
 }
 
 module "app_security_group" {
-  source              = "../TerraformModules/SecurityGroup"
+  source              = "../../modules/SecurityGroup"
   allowed_cidr_blocks = var.allowed_cidr_blocks
   vpc_id              = var.networking.vpc_id
   team_name           = var.tags.Project
@@ -63,13 +63,13 @@ module "app_security_group" {
 }
 
 module "dlm_lifecycle_role" {
-  source = "../TerraformModules/DLMLifecycleRole"
+  source = "../../modules/DLMLifecycleRole"
   name   = "so-app-dlm-lifecycle-role"
   tags   = var.tags
 }
 
 module "app_daily_backup_policy" {
-  source             = "../TerraformModules/DLMPolicy"
+  source             = "../../modules/DLMPolicy"
   execution_role_arn = module.dlm_lifecycle_role.arn
   name               = "SOAppDailyBackup"
   target_tag         = "daily_backup_policy"
@@ -80,7 +80,7 @@ module "app_daily_backup_policy" {
 }
 
 module "lambda_stop_instances" {
-  source        = "../TerraformModules/Lambda/InstanceShutOff"
+  source        = "../../modules/Lambda/InstanceShutOff"
   function_name = "so-app-instance-shutoff"
   instances     = [for inst in module.instances : inst.id]
   cron          = var.backup.stop_lambda.cron
@@ -90,7 +90,7 @@ module "lambda_stop_instances" {
 }
 
 module "lambda_start_instances" {
-  source        = "../TerraformModules/Lambda/InstanceTurnOn"
+  source        = "../../modules/Lambda/InstanceTurnOn"
   function_name = "so-app-instance-turnon"
   instances     = [for inst in module.instances : inst.id]
   cron          = var.backup.start_lambda.cron

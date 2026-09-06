@@ -1,5 +1,5 @@
 module "rhel_ami" {
-  source                  = "../TerraformModules/AMI/AMI_From_Instance"
+  source                  = "../../modules/AMI/AMI_From_Instance"
   count                   = try(var.rhel9_ami.source_instance_id, "") != "" ? 1 : 0
   name                    = var.rhel9_ami.name
   source_instance_id      = var.rhel9_ami.source_instance_id
@@ -8,7 +8,7 @@ module "rhel_ami" {
 }
 
 module "win_ami" {
-  source                  = "../TerraformModules/AMI/AMI_From_Instance"
+  source                  = "../../modules/AMI/AMI_From_Instance"
   count                   = try(var.win_ami.source_instance_id, "") != "" ? 1 : 0
   name                    = var.win_ami.name
   source_instance_id      = var.win_ami.source_instance_id
@@ -17,7 +17,7 @@ module "win_ami" {
 }
 
 module "agents_and_services_security_group" {
-  source              = "../TerraformModules/SecurityGroup"
+  source              = "../../modules/SecurityGroup"
   allowed_cidr_blocks = var.allowed_ssh_cidrs
   vpc_id              = var.network.vpc_id
   team_name           = var.tags.Project
@@ -47,7 +47,7 @@ module "agents_and_services_security_group" {
 }
 
 module "ssh_vpn_security_group" {
-  source              = "../TerraformModules/SecurityGroup"
+  source              = "../../modules/SecurityGroup"
   allowed_cidr_blocks = var.allowed_ssh_cidrs
   vpc_id              = var.network.vpc_id
   team_name           = var.tags.Project
