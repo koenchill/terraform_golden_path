@@ -20,6 +20,10 @@ output "state_lock_table_name" {
   value       = aws_dynamodb_table.terraform_lock.name
 }
 
+output "state_lock_kms_key_arn" {
+  value = aws_kms_key.terraform_lock.arn
+}
+
 output "legacy_pipeline_names" {
   value = var.enable_legacy_codecommit_pipelines ? [for p in module.application_pipeline : p.pipeline_name] : []
 }

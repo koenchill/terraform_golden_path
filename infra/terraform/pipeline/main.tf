@@ -13,6 +13,18 @@ module "state_bucket" {
   tags           = var.tags
 }
 
+resource "aws_kms_key" "terraform_lock" {
+  description             = "CMK for the Terraform state lock table"
+  deletion_window_in_days = 30
+  enable_key_rotation     = true
+  tags                    = var.tags
+}
+
+resource "aws_kms_alias" "terraform_lock" {
+  name          = "alias/${var.state_lock_table_name}"
+  target_key_id = aws_kms_key.terraform_lock.key_id
+}
+
 resource "aws_dynamodb_table" "terraform_lock" {
   name         = var.state_lock_table_name
   billing_mode = "PAY_PER_REQUEST"
@@ -24,7 +36,8 @@ resource "aws_dynamodb_table" "terraform_lock" {
   }
 
   server_side_encryption {
-    enabled = true
+    enabled     = true
+    kms_key_arn = aws_kms_key.terraform_lock.arn
   }
 
   point_in_time_recovery {
