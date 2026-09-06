@@ -11,6 +11,7 @@ resource "aws_instance" "this" {
   key_name               = var.key_pair
   vpc_security_group_ids = var.security_group_ids
   iam_instance_profile   = var.instance_profile
+  monitoring             = true
 
   dynamic "root_block_device" {
     for_each = length(local.root_options) > 0 ? [local.root_options] : []
