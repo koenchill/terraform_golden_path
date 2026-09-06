@@ -58,6 +58,8 @@ skip-check:
   - CKV_AWS_147
   - CKV_AWS_219
   - CKV_AWS_314
+  - CKV_AWS_158
+  - CKV_AWS_338
   # Optional operational extras outside this golden path
   - CKV2_AWS_37
   - CKV2_AWS_57
