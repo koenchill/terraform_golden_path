@@ -1,5 +1,5 @@
 module "enforce_instances" {
-  source             = "../TerraformModules/EC2_Instance"
+  source             = "../../modules/EC2_Instance"
   count              = length(var.enforce_instances)
   subnet_id          = var.enforce_instances[count.index].subnet_id
   instance_type      = var.enforce_instances[count.index].instance_type
@@ -18,7 +18,7 @@ module "enforce_instances" {
 }
 
 module "enforce_security_group" {
-  source              = "../TerraformModules/SecurityGroup"
+  source              = "../../modules/SecurityGroup"
   allowed_cidr_blocks = var.allowed_cidr_blocks
   vpc_id              = var.vpc_id
   team_name           = var.tags.Project
@@ -55,7 +55,7 @@ module "enforce_security_group" {
 }
 
 module "db_security_group" {
-  source              = "../TerraformModules/SecurityGroup"
+  source              = "../../modules/SecurityGroup"
   allowed_cidr_blocks = var.allowed_cidr_blocks
   vpc_id              = var.vpc_id
   team_name           = var.tags.Project
@@ -132,7 +132,7 @@ module "db_security_group" {
 }
 
 module "rds" {
-  source                          = "../TerraformModules/RDS"
+  source                          = "../../modules/RDS"
   count                           = length(try(var.network.subnets, [])) > 0 && lookup(var.rds, "password", null) != null ? 1 : 0
   name                            = var.rds.name
   identifier                      = var.rds.identifier
@@ -154,13 +154,13 @@ module "rds" {
 }
 
 module "dlm_lifecycle_role" {
-  source = "../TerraformModules/DLMLifecycleRole"
+  source = "../../modules/DLMLifecycleRole"
   name   = "dlm-lifecycle-role-broadcomdlp"
   tags   = var.tags
 }
 
 module "broadcomdlp_backup" {
-  source             = "../TerraformModules/DLMPolicy"
+  source             = "../../modules/DLMPolicy"
   execution_role_arn = module.dlm_lifecycle_role.arn
   name               = "BroadcomDLPDailyBackup"
   target_tag         = "broadcomdlp_daily_backup"
@@ -171,7 +171,7 @@ module "broadcomdlp_backup" {
 }
 
 module "lambda_stop_instances" {
-  source        = "../TerraformModules/Lambda/InstanceShutOff"
+  source        = "../../modules/Lambda/InstanceShutOff"
   function_name = "broadcomdlp-instance-shutoff"
   instances     = [for inst in module.enforce_instances : inst.id]
   cron          = var.backup.stop_lambda.cron
@@ -181,7 +181,7 @@ module "lambda_stop_instances" {
 }
 
 module "lambda_start_instances" {
-  source        = "../TerraformModules/Lambda/InstanceTurnOn"
+  source        = "../../modules/Lambda/InstanceTurnOn"
   function_name = "broadcomdlp-instance-turnon"
   instances     = [for inst in module.enforce_instances : inst.id]
   cron          = var.backup.start_lambda.cron

@@ -1,5 +1,5 @@
 module "instances" {
-  source             = "../TerraformModules/EC2_Instance"
+  source             = "../../modules/EC2_Instance"
   count              = length(var.instances)
   security_group_ids = [module.security_group.id]
   instance_type      = lookup(var.instances[count.index], "instance_type", null)
@@ -18,7 +18,7 @@ module "instances" {
 }
 
 module "security_group" {
-  source              = "../TerraformModules/SecurityGroup"
+  source              = "../../modules/SecurityGroup"
   allowed_cidr_blocks = var.allowed_cidr_blocks
   vpc_id              = var.networking.vpc_id
   team_name           = var.tags.Project
@@ -111,7 +111,7 @@ module "security_group" {
 }
 
 module "connection_security_group" {
-  source              = "../TerraformModules/SecurityGroup"
+  source              = "../../modules/SecurityGroup"
   allowed_cidr_blocks = var.allowed_cidr_blocks
   vpc_id              = var.networking.vpc_id
   team_name           = var.tags.Project
@@ -200,13 +200,13 @@ resource "aws_network_interface" "irt_eni" {
 }
 
 module "dlm_lifecycle_role" {
-  source = "../TerraformModules/DLMLifecycleRole"
+  source = "../../modules/DLMLifecycleRole"
   name   = "dlm-lifecycle-role-irtportal"
   tags   = var.tags
 }
 
 module "irtportal_daily_backup" {
-  source             = "../TerraformModules/DLMPolicy"
+  source             = "../../modules/DLMPolicy"
   execution_role_arn = module.dlm_lifecycle_role.arn
   name               = "IRTPortalDailyBackup"
   target_tag         = "IRTPortal_daily_backup"
@@ -218,7 +218,7 @@ module "irtportal_daily_backup" {
 }
 
 module "irtportal_weekly_backup" {
-  source             = "../TerraformModules/DLMPolicy"
+  source             = "../../modules/DLMPolicy"
   execution_role_arn = module.dlm_lifecycle_role.arn
   name               = "IRTPortalWeeklyBackup"
   target_tag         = "IRTPortal_daily_backup"
@@ -229,7 +229,7 @@ module "irtportal_weekly_backup" {
 }
 
 module "lambda_stop_instances" {
-  source        = "../TerraformModules/Lambda/InstanceShutOff"
+  source        = "../../modules/Lambda/InstanceShutOff"
   function_name = "irtportal-instance-shutoff"
   instances     = [for inst in module.instances : inst.id]
   cron          = var.backup.stop_instance_lambda.cron
@@ -239,7 +239,7 @@ module "lambda_stop_instances" {
 }
 
 module "lambda_start_instances" {
-  source        = "../TerraformModules/Lambda/InstanceTurnOn"
+  source        = "../../modules/Lambda/InstanceTurnOn"
   function_name = "irtportal-instance-turnon"
   instances     = [for inst in module.instances : inst.id]
   cron          = var.backup.start_instance_lambda.cron
@@ -249,7 +249,7 @@ module "lambda_start_instances" {
 }
 
 module "pre_post_scripts_document" {
-  source = "../TerraformModules/SSM_Document"
+  source = "../../modules/SSM_Document"
   name   = "IRTPortalPostScript"
   tags = merge(
     { DLMScriptsAccess = "true" },

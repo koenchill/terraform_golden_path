@@ -1,0 +1,12 @@
+services:
+  scan:
+    build:
+      context: ./ci-scanner
+    working_dir: /src
+    volumes:
+      - ../..:/src
+    command: >
+      sh -c "python3 scripts/owasp_iac_checks.py
+      && checkov -d infra/terraform --config-file .checkov.yaml --framework terraform
+      && trivy config --severity HIGH,CRITICAL --exit-code 0 infra/terraform
+      && gitleaks detect --source . --redact --exit-code 1 --config .gitleaks.toml"
