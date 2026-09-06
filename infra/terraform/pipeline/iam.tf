@@ -101,7 +101,6 @@ resource "aws_iam_role" "codepipeline" {
   name               = "CodePipeline_Role"
   description        = "Legacy CodePipeline service role"
   assume_role_policy = data.aws_iam_policy_document.codepipeline_assume.json
-  tags               = var.tags
 }
 
 resource "aws_iam_role_policy" "codepipeline" {
@@ -116,7 +115,6 @@ resource "aws_iam_role" "codebuild" {
   name               = "CodeBuild_Role"
   description        = "Legacy CodeBuild service role"
   assume_role_policy = data.aws_iam_policy_document.codebuild_assume.json
-  tags               = var.tags
 }
 
 resource "aws_iam_role_policy" "codebuild" {

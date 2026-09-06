@@ -12,7 +12,6 @@ module "state_bucket" {
   source         = "./Modules/S3Bucket"
   bucket_name    = var.state_bucket_name
   version_status = "Enabled"
-  tags           = var.tags
 }
 
 data "aws_iam_policy_document" "terraform_lock_key" {
@@ -33,7 +32,6 @@ resource "aws_kms_key" "terraform_lock" {
   deletion_window_in_days = 30
   enable_key_rotation     = true
   policy                  = data.aws_iam_policy_document.terraform_lock_key.json
-  tags                    = var.tags
 }
 
 resource "aws_kms_alias" "terraform_lock" {
@@ -60,8 +58,6 @@ resource "aws_dynamodb_table" "terraform_lock" {
     enabled = true
   }
 
-  tags = var.tags
-
   lifecycle {
     prevent_destroy = true
   }
@@ -78,7 +74,6 @@ module "application_pipeline" {
   apply_environment = lookup(each.value, "apply_environment", var.default_codebuild_environment)
   pipeline_role_arn = aws_iam_role.codepipeline[0].arn
   build_role_arn    = aws_iam_role.codebuild[0].arn
-  tags              = var.tags
 }
 
 module "devops_pipeline" {
@@ -88,5 +83,4 @@ module "devops_pipeline" {
   repository_name   = var.devops_repository_name
   pipeline_role_arn = aws_iam_role.codepipeline[0].arn
   build_role_arn    = aws_iam_role.codebuild[0].arn
-  tags              = var.tags
 }

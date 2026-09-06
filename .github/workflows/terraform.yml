@@ -108,6 +108,8 @@ jobs:
           TF_VAR_account_id: ${{ secrets.TF_VAR_ACCOUNT_ID }}
           TF_VAR_aws_region: ${{ vars.AWS_REGION || 'us-east-1' }}
           TF_VAR_assume_deployment_role: ${{ vars.ASSUME_DEPLOYMENT_ROLE || 'false' }}
+          TF_VAR_state_bucket_name: ${{ vars.TF_STATE_BUCKET || secrets.TF_STATE_BUCKET }}
+          TF_VAR_state_lock_table_name: ${{ vars.TF_STATE_LOCK_TABLE }}
           STATE_BUCKET: ${{ vars.TF_STATE_BUCKET || secrets.TF_STATE_BUCKET }}
           STATE_LOCK_TABLE: ${{ vars.TF_STATE_LOCK_TABLE }}
         run: |
@@ -126,6 +128,10 @@ jobs:
             -backend-config="region=${{ vars.AWS_REGION || 'us-east-1' }}" \
             -backend-config="dynamodb_table=${STATE_LOCK_TABLE}" \
             -backend-config="encrypt=true"
+          if [ "${{ matrix.stack }}" != "infra/terraform/pipeline" ] && [ ! -f "${RUNNER_TEMP}/apply.auto.tfvars.json" ]; then
+            echo "Skipping remote plan for ${{ matrix.stack }}: set TF_VARS_JSON for this stack first."
+            exit 0
+          fi
           terraform plan -input=false -no-color -out=tfplan "${VARFILE[@]}"
 
   apply:
@@ -165,6 +171,8 @@ jobs:
           TF_VAR_account_id: ${{ secrets.TF_VAR_ACCOUNT_ID }}
           TF_VAR_aws_region: ${{ vars.AWS_REGION || 'us-east-1' }}
           TF_VAR_assume_deployment_role: ${{ vars.ASSUME_DEPLOYMENT_ROLE || 'false' }}
+          TF_VAR_state_bucket_name: ${{ vars.TF_STATE_BUCKET || secrets.TF_STATE_BUCKET }}
+          TF_VAR_state_lock_table_name: ${{ vars.TF_STATE_LOCK_TABLE }}
           STATE_BUCKET: ${{ vars.TF_STATE_BUCKET || secrets.TF_STATE_BUCKET }}
           STATE_LOCK_TABLE: ${{ vars.TF_STATE_LOCK_TABLE }}
         run: |

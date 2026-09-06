@@ -25,10 +25,12 @@ Set repository or environment variables:
 | Name | Source |
 | --- | --- |
 | `AWS_ROLE_ARN` | `terraform output -raw github_actions_role_arn` |
-| `TF_STATE_BUCKET` | `terraform output -raw state_bucket_id` |
+| `TF_STATE_BUCKET` | `terraform output -raw state_bucket_id` (also passed as `TF_VAR_state_bucket_name` so plans do not recreate the bucket) |
 | `TF_STATE_LOCK_TABLE` | `terraform output -raw state_lock_table_name` |
 | `AWS_REGION` | `us-east-1` unless you changed it |
 | `ASSUME_DEPLOYMENT_ROLE` | `false` unless `TerraformDeploymentRole` exists in the target account |
+
+GitHub OIDC subjects use `repo:<owner>/<repo>` and the unique-id form `repo:<owner>@<id>/<repo>@<id>`. The platform role trusts both so pull-request plans and environment-gated applies can assume the role.
 
 Set environment secrets on `aws-terraform`:
 
