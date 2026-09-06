@@ -1,3 +1,5 @@
+# Legacy CodeBuild spec. GitHub Actions (.github/workflows/terraform.yml)
+# is the apply path. Use workflow_dispatch with the aws-terraform environment.
 version: 0.2
 
 env:

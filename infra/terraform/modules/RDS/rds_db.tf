@@ -22,6 +22,8 @@ resource "aws_db_instance" "this" {
   monitoring_interval             = var.monitoring_interval
   enabled_cloudwatch_logs_exports = var.enabled_cloudwatch_logs_exports
   skip_final_snapshot             = var.skip_final_snapshot
+  auto_minor_version_upgrade      = true
+  copy_tags_to_snapshot           = true
   storage_encrypted               = true
   tags                            = var.tags
 }

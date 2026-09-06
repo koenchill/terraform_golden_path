@@ -1,0 +1,19 @@
+# Copy to a private var-file or inject as TF_VAR_* in the aws-terraform GitHub Environment.
+# Do not commit the real file.
+
+account_id               = "123456789012"
+aws_region               = "us-east-1"
+assume_deployment_role   = true
+deployment_role_name     = "TerraformDeploymentRole"
+allowed_cidr_blocks      = ["10.0.0.0/8"]
+vpc_id                   = "vpc-00000000"
+
+# instances = [{
+#   name          = "app-01"
+#   ami_image     = "ami-00000000"
+#   instance_type = "m5.large"
+#   subnet_id     = "subnet-00000000"
+# }]
+#
+# app_secrets = {}
+# rds = { password = null }

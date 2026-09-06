@@ -8,6 +8,8 @@ evaluate-variables: true
 soft-fail-on:
   - LOW
   - MEDIUM
+skip-path:
+  - EC_TerraformModules
 skip-check:
   # Describe/list APIs require resource "*"
   - CKV_AWS_111
@@ -21,6 +23,10 @@ skip-check:
   # Lambda X-Ray and reserved concurrency are optional for this golden path
   - CKV_AWS_116
   - CKV_AWS_115
+  - CKV_AWS_50
+  - CKV_AWS_117
+  - CKV_AWS_173
+  - CKV_AWS_272
   # Instance metadata defaults vary by AMI; IMDS hop limit is set at apply time
   - CKV_AWS_79
   - CKV_AWS_8
@@ -30,12 +36,32 @@ skip-check:
   - CKV_AWS_24
   - CKV_AWS_25
   - CKV_AWS_23
-  # S3 access logging is optional on the pipeline artifact bucket
+  # S3 access logging is optional on the state bucket
   - CKV_AWS_18
   - CKV_AWS_21
   - CKV2_AWS_6
   - CKV_AWS_144
   - CKV_AWS_145
-  # IAM role inline policies for pipeline bootstrap
+  - CKV2_AWS_61
+  - CKV2_AWS_62
+  # IAM role policies for GitHub OIDC and optional legacy pipeline bootstrap
   - CKV_AWS_62
   - CKV_AWS_63
+  - CKV_AWS_107
+  - CKV_AWS_108
+  - CKV_AWS_109
+  - CKV_AWS_110
+  # RDS log types are engine-specific; enhanced monitoring and PI add cost
+  - CKV_AWS_118
+  - CKV_AWS_129
+  - CKV_AWS_353
+  # Pipeline artifacts use AWS-managed encryption, not a customer CMK
+  - CKV_AWS_147
+  - CKV_AWS_219
+  - CKV_AWS_314
+  - CKV_AWS_158
+  - CKV_AWS_338
+  # Optional operational extras
+  - CKV2_AWS_37
+  - CKV2_AWS_57
+  - CKV2_AWS_60

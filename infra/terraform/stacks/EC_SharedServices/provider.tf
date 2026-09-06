@@ -14,8 +14,11 @@ terraform {
 provider "aws" {
   region = var.aws_region
 
-  assume_role {
-    role_arn     = "arn:aws:iam::${var.account_id}:role/TerraformDeploymentRole"
-    session_name = "terraform"
+  dynamic "assume_role" {
+    for_each = var.assume_deployment_role ? [1] : []
+    content {
+      role_arn     = "arn:aws:iam::${var.account_id}:role/${var.deployment_role_name}"
+      session_name = "github-actions-terraform"
+    }
   }
 }

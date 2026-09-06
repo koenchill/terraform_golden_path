@@ -1,3 +1,5 @@
+# Legacy CodeBuild spec. GitHub Actions (.github/workflows/terraform.yml
+# and ci-devsecops.yml) is the plan and security-gate path.
 version: 0.2
 
 env:

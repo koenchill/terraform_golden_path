@@ -1,0 +1,3 @@
+# Historical dummy DB_PASSWORD values removed from current trees.
+d128075a0752c6221aba4f99dae562d5b7582660:EC_Archer/main.tf:hashicorp-tf-password:319
+d128075a0752c6221aba4f99dae562d5b7582660:EC_Tenable Nessus Sc/main.tf:hashicorp-tf-password:158

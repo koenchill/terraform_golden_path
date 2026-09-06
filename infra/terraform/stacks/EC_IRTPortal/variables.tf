@@ -7,6 +7,17 @@ variable "account_id" {
   type = string
 }
 
+variable "assume_deployment_role" {
+  description = "Assume TerraformDeploymentRole. Set false when GitHub Actions OIDC already has deploy permissions in this account."
+  type        = bool
+  default     = true
+}
+
+variable "deployment_role_name" {
+  type    = string
+  default = "TerraformDeploymentRole"
+}
+
 variable "allowed_cidr_blocks" {
   description = "CIDRs allowed for admin and non-web ingress (OWASP A01/A05). Public HTTP/HTTPS is unchanged."
   type        = list(string)

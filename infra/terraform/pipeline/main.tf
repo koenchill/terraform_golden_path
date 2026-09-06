@@ -1,3 +1,11 @@
+locals {
+  pipeline_apps = {
+    for app in var.application_pipelines :
+    replace(app.application_name, " ", "-") => app
+    if var.enable_legacy_codecommit_pipelines
+  }
+}
+
 module "state_bucket" {
   source         = "./Modules/S3Bucket"
   bucket_name    = var.state_bucket_name
@@ -6,31 +14,25 @@ module "state_bucket" {
 }
 
 module "application_pipeline" {
-  source           = "./Modules/ApplicationPipeline"
-  count            = length(var.application_pipelines)
-  application_name = var.application_pipelines[count.index].application_name
-  bucket_id        = module.state_bucket.id
-  repository_name  = lookup(var.application_pipelines[count.index], "repository_name", var.application_pipelines[count.index].application_name)
-  plan_environment = lookup(var.application_pipelines[count.index], "plan_environment", {
-    compute_type = "BUILD_GENERAL1_SMALL"
-    image        = "aws/codebuild/standard:5.0"
-    type         = "LINUX_CONTAINER"
-  })
-  apply_environment = lookup(var.application_pipelines[count.index], "apply_environment", {
-    compute_type = "BUILD_GENERAL1_SMALL"
-    image        = "aws/codebuild/standard:5.0"
-    type         = "LINUX_CONTAINER"
-  })
-  pipeline_role_arn = aws_iam_role.codepipeline.arn
-  build_role_arn    = aws_iam_role.codebuild.arn
+  source   = "./Modules/ApplicationPipeline"
+  for_each = local.pipeline_apps
+
+  application_name  = each.value.application_name
+  bucket_id         = module.state_bucket.id
+  repository_name   = lookup(each.value, "repository_name", each.value.application_name)
+  plan_environment  = lookup(each.value, "plan_environment", var.default_codebuild_environment)
+  apply_environment = lookup(each.value, "apply_environment", var.default_codebuild_environment)
+  pipeline_role_arn = aws_iam_role.codepipeline[0].arn
+  build_role_arn    = aws_iam_role.codebuild[0].arn
   tags              = var.tags
 }
 
 module "devops_pipeline" {
+  count             = var.enable_legacy_codecommit_pipelines ? 1 : 0
   source            = "./Modules/DevOpsPipeline"
   bucket_id         = module.state_bucket.id
   repository_name   = var.devops_repository_name
-  pipeline_role_arn = aws_iam_role.codepipeline.arn
-  build_role_arn    = aws_iam_role.codebuild.arn
+  pipeline_role_arn = aws_iam_role.codepipeline[0].arn
+  build_role_arn    = aws_iam_role.codebuild[0].arn
   tags              = var.tags
 }

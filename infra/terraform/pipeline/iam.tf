@@ -24,12 +24,15 @@ data "aws_iam_policy_document" "codepipeline" {
   statement {
     sid       = "S3Access"
     actions   = ["s3:GetObject", "s3:GetObjectVersion", "s3:PutObject", "s3:GetBucketVersioning"]
-    resources = ["*"]
+    resources = [module.state_bucket.arn, "${module.state_bucket.arn}/*"]
   }
 
   statement {
-    actions   = ["iam:PassRole"]
-    resources = ["*"]
+    actions = ["iam:PassRole"]
+    resources = compact([
+      try(aws_iam_role.codepipeline[0].arn, ""),
+      try(aws_iam_role.codebuild[0].arn, ""),
+    ])
   }
 
   statement {
@@ -65,7 +68,7 @@ data "aws_iam_policy_document" "codebuild" {
 
   statement {
     actions   = ["s3:*"]
-    resources = ["*"]
+    resources = [module.state_bucket.arn, "${module.state_bucket.arn}/*"]
   }
 
   statement {
@@ -94,27 +97,31 @@ data "aws_iam_policy_document" "codebuild" {
 }
 
 resource "aws_iam_role" "codepipeline" {
+  count              = var.enable_legacy_codecommit_pipelines ? 1 : 0
   name               = "CodePipeline_Role"
-  description        = "CodePipeline service role"
+  description        = "Legacy CodePipeline service role"
   assume_role_policy = data.aws_iam_policy_document.codepipeline_assume.json
   tags               = var.tags
 }
 
 resource "aws_iam_role_policy" "codepipeline" {
+  count  = var.enable_legacy_codecommit_pipelines ? 1 : 0
   name   = "codepipeline_execute_policy"
-  role   = aws_iam_role.codepipeline.id
+  role   = aws_iam_role.codepipeline[0].id
   policy = data.aws_iam_policy_document.codepipeline.json
 }
 
 resource "aws_iam_role" "codebuild" {
+  count              = var.enable_legacy_codecommit_pipelines ? 1 : 0
   name               = "CodeBuild_Role"
-  description        = "CodeBuild service role for Terraform plan and apply"
+  description        = "Legacy CodeBuild service role"
   assume_role_policy = data.aws_iam_policy_document.codebuild_assume.json
   tags               = var.tags
 }
 
 resource "aws_iam_role_policy" "codebuild" {
+  count  = var.enable_legacy_codecommit_pipelines ? 1 : 0
   name   = "codebuild_execute_policy"
-  role   = aws_iam_role.codebuild.id
+  role   = aws_iam_role.codebuild[0].id
   policy = data.aws_iam_policy_document.codebuild.json
 }
