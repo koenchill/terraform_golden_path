@@ -1,5 +1,6 @@
 data "aws_iam_policy_document" "codepipeline_assume" {
   statement {
+    sid     = "CodePipelineAssume"
     actions = ["sts:AssumeRole"]
 
     principals {
@@ -11,6 +12,7 @@ data "aws_iam_policy_document" "codepipeline_assume" {
 
 data "aws_iam_policy_document" "codebuild_assume" {
   statement {
+    sid     = "CodeBuildAssume"
     actions = ["sts:AssumeRole"]
 
     principals {
@@ -22,17 +24,28 @@ data "aws_iam_policy_document" "codebuild_assume" {
 
 data "aws_iam_policy_document" "codepipeline" {
   statement {
-    sid       = "S3Access"
-    actions   = ["s3:GetObject", "s3:GetObjectVersion", "s3:PutObject", "s3:GetBucketVersioning"]
-    resources = ["*"]
+    sid = "ArtifactBucket"
+    actions = [
+      "s3:GetObject",
+      "s3:GetObjectVersion",
+      "s3:PutObject",
+      "s3:GetBucketVersioning",
+      "s3:ListBucket",
+    ]
+    resources = [
+      module.state_bucket.arn,
+      "${module.state_bucket.arn}/*",
+    ]
   }
 
   statement {
+    sid       = "PassBuildRoles"
     actions   = ["iam:PassRole"]
-    resources = ["*"]
+    resources = [aws_iam_role.codepipeline.arn, aws_iam_role.codebuild.arn]
   }
 
   statement {
+    sid = "CodeCommitSource"
     actions = [
       "codecommit:GetBranch",
       "codecommit:GetCommit",
@@ -44,6 +57,7 @@ data "aws_iam_policy_document" "codepipeline" {
   }
 
   statement {
+    sid = "StartCodeBuild"
     actions = [
       "codebuild:StartBuild",
       "codebuild:BatchGetBuilds",
@@ -55,6 +69,7 @@ data "aws_iam_policy_document" "codepipeline" {
 
 data "aws_iam_policy_document" "codebuild" {
   statement {
+    sid = "Logs"
     actions = [
       "logs:CreateLogGroup",
       "logs:CreateLogStream",
@@ -64,11 +79,21 @@ data "aws_iam_policy_document" "codebuild" {
   }
 
   statement {
-    actions   = ["s3:*"]
-    resources = ["*"]
+    sid = "ArtifactAndStateBucket"
+    actions = [
+      "s3:GetObject",
+      "s3:GetObjectVersion",
+      "s3:PutObject",
+      "s3:ListBucket",
+    ]
+    resources = [
+      module.state_bucket.arn,
+      "${module.state_bucket.arn}/*",
+    ]
   }
 
   statement {
+    sid = "CodeCommitPull"
     actions = [
       "codecommit:GitPull",
       "codecommit:Get*",
@@ -78,6 +103,7 @@ data "aws_iam_policy_document" "codebuild" {
   }
 
   statement {
+    sid = "TerraformApply"
     actions = [
       "ec2:*",
       "iam:*",
@@ -88,6 +114,9 @@ data "aws_iam_policy_document" "codebuild" {
       "ssm:*",
       "dlm:*",
       "events:*",
+      "codecommit:*",
+      "codebuild:*",
+      "codepipeline:*",
     ]
     resources = ["*"]
   }
