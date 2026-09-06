@@ -4,12 +4,25 @@ data "tls_certificate" "github" {
 
 locals {
   github_oidc_provider_arn = var.github_oidc_provider_arn != "" ? var.github_oidc_provider_arn : aws_iam_openid_connect_provider.github[0].arn
+  # GitHub now prefixes OIDC subjects with owner@id/repo@id even when use_default is true.
+  github_oidc_sub_prefixes = [
+    "repo:${var.github_owner}/${var.github_repository}",
+    "repo:${var.github_owner}@*/${var.github_repository}@*",
+  ]
+  github_oidc_sub_suffixes = [
+    "ref:refs/heads/${var.github_default_branch}",
+    "environment:${var.github_apply_environment}",
+    "pull_request",
+  ]
 }
 
 data "aws_iam_policy_document" "github_oidc_assume" {
   statement {
-    sid     = "GitHubActionsOIDC"
-    actions = ["sts:AssumeRoleWithWebIdentity"]
+    sid = "GitHubActionsOIDC"
+    actions = [
+      "sts:AssumeRoleWithWebIdentity",
+      "sts:TagSession",
+    ]
 
     principals {
       type        = "Federated"
@@ -26,9 +39,8 @@ data "aws_iam_policy_document" "github_oidc_assume" {
       test     = "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:${var.github_owner}/${var.github_repository}:ref:refs/heads/${var.github_default_branch}",
-        "repo:${var.github_owner}/${var.github_repository}:environment:${var.github_apply_environment}",
-        "repo:${var.github_owner}/${var.github_repository}:pull_request",
+        for pair in setproduct(local.github_oidc_sub_prefixes, local.github_oidc_sub_suffixes) :
+        "${pair[0]}:${pair[1]}"
       ]
     }
   }

@@ -30,6 +30,8 @@ Set repository or environment variables:
 | `AWS_REGION` | `us-east-1` unless you changed it |
 | `ASSUME_DEPLOYMENT_ROLE` | `false` unless `TerraformDeploymentRole` exists in the target account |
 
+GitHub OIDC subjects use `repo:<owner>/<repo>` and the unique-id form `repo:<owner>@<id>/<repo>@<id>`. The platform role trusts both so pull-request plans and environment-gated applies can assume the role.
+
 Set environment secrets on `aws-terraform`:
 
 | Name | Purpose |

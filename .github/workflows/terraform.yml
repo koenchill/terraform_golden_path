@@ -126,6 +126,10 @@ jobs:
             -backend-config="region=${{ vars.AWS_REGION || 'us-east-1' }}" \
             -backend-config="dynamodb_table=${STATE_LOCK_TABLE}" \
             -backend-config="encrypt=true"
+          if [ "${{ matrix.stack }}" != "infra/terraform/pipeline" ] && [ ! -f "${RUNNER_TEMP}/apply.auto.tfvars.json" ]; then
+            echo "Skipping remote plan for ${{ matrix.stack }}: set TF_VARS_JSON for this stack first."
+            exit 0
+          fi
           terraform plan -input=false -no-color -out=tfplan "${VARFILE[@]}"
 
   apply:
