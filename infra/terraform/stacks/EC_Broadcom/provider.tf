@@ -18,6 +18,10 @@ terraform {
 provider "aws" {
   region = var.aws_region
 
+  default_tags {
+    tags = var.tags
+  }
+
   dynamic "assume_role" {
     for_each = var.assume_deployment_role ? [1] : []
     content {

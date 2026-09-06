@@ -35,4 +35,4 @@ infra/
   kubernetes/    # reserved; no cluster for current apps
 ```
 
-Run Terraform from `infra/terraform/stacks/<app>`. Run local security scans with `docker compose -f infra/docker/compose.yaml run --rm scan`.
+Run Terraform from `infra/terraform/stacks/<app>`. First AWS apply is documented in [terraform/DEPLOY.md](terraform/DEPLOY.md). Run local security scans with `docker compose -f infra/docker/compose.yaml run --rm scan`.

@@ -12,7 +12,16 @@ output "github_actions_role_arn" {
 }
 
 output "github_oidc_provider_arn" {
-  value = aws_iam_openid_connect_provider.github.arn
+  value = local.github_oidc_provider_arn
+}
+
+output "state_lock_table_name" {
+  description = "Set this as the GitHub Actions variable TF_STATE_LOCK_TABLE"
+  value       = aws_dynamodb_table.terraform_lock.name
+}
+
+output "state_lock_kms_key_arn" {
+  value = aws_kms_key.terraform_lock.arn
 }
 
 output "legacy_pipeline_names" {
