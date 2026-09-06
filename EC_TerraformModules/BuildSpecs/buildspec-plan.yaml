@@ -1,0 +1,44 @@
+version: 0.2
+
+env:
+  variables:
+    TF_IN_AUTOMATION: "true"
+    CHECKOV_VERSION: "3.2.344"
+    TRIVY_VERSION: "0.57.1"
+    GITLEAKS_VERSION: "8.24.3"
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.11
+    commands:
+      - curl -fsSL -o terraform.zip https://releases.hashicorp.com/terraform/1.5.7/terraform_1.5.7_linux_amd64.zip
+      - unzip -o terraform.zip
+      - mv terraform /usr/local/bin/
+      - terraform -version
+      - pip install "checkov==${CHECKOV_VERSION}"
+      - curl -fsSL -o trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+      - tar -xzf trivy.tgz
+      - mv trivy /usr/local/bin/
+      - curl -fsSL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+      - tar -xzf gitleaks.tgz
+      - mv gitleaks /usr/local/bin/
+  pre_build:
+    commands:
+      - echo "SAST / SCA / secrets / OWASP IaC gates"
+      - export REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+      - gitleaks detect --source "${REPO_ROOT}" --verbose --redact --exit-code 1 --config "${REPO_ROOT}/.gitleaks.toml"
+      - python "${REPO_ROOT}/scripts/owasp_iac_checks.py"
+      - checkov -d "${REPO_ROOT}" --config-file "${REPO_ROOT}/.checkov.yaml" --framework terraform
+      - trivy config --severity HIGH,CRITICAL --exit-code 1 "${REPO_ROOT}"
+      - trivy fs --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "${REPO_ROOT}"
+  build:
+    commands:
+      - terraform init -input=false
+      - terraform fmt -check -recursive
+      - terraform validate
+      - terraform plan -input=false -out=tfplan
+artifacts:
+  files:
+    - tfplan
+    - "**/*"

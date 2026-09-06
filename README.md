@@ -14,7 +14,8 @@ See [infra/README.md](infra/README.md) for the per-application evaluation.
 
 ## Layout
 
-- `infra/terraform/modules/` — shared Terraform modules
+- `infra/terraform/modules/` — shared Terraform modules used by stacks
+- `EC_TerraformModules/` — same modules plus EBS helpers, for the original module path
 - `infra/terraform/stacks/` — one stack per application
 - `infra/terraform/pipeline/` — CodePipeline/CodeBuild
 - `infra/docker/` — CI scanner image and compose

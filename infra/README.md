@@ -31,6 +31,8 @@ infra/
   terraform/     # stacks, modules, pipeline
   docker/        # CI scanner image and local compose
   kubernetes/    # reserved; no cluster for current apps
+
+EC_TerraformModules/  # same modules plus EBS helpers (legacy path)
 ```
 
 Run Terraform from `infra/terraform/stacks/<app>`. Run local security scans with `docker compose -f infra/docker/compose.yaml run --rm scan`.

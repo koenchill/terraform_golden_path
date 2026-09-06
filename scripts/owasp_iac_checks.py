@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKIP_DIR_NAMES = {".git", ".terraform", ".github", "EC_TerraformModules"}
+SKIP_DIR_NAMES = {".git", ".terraform", ".github"}
 
 # Admin and data stores must never be world-open (A01 Broken Access Control, A05 Misconfiguration).
 RESTRICTED_PORTS = {22, 3389, 1433, 1521, 1522, 2484, 3306, 5432, 445, 25, 139, 135, 5985, 5986, 27017}
@@ -50,7 +50,7 @@ def check_sanitizer_present() -> list[str]:
 
 def check_restricted_ports(path: Path, text: str) -> list[str]:
     findings: list[str] = []
-    if path.as_posix().endswith("infra/terraform/modules/SecurityGroup/security_group.tf"):
+    if path.as_posix().endswith("infra/terraform/modules/SecurityGroup/security_group.tf") or path.as_posix().endswith("EC_TerraformModules/SecurityGroup/security_group.tf"):
         return findings
 
     blocks = re.split(r"\n\s*\{", text)
