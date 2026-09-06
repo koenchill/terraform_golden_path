@@ -1,31 +1,25 @@
 terraform {
-    required_providers {
-    aws = "hashicorp/aws"
-    version = "~> 4.16"
-    }
-}
+  required_version = ">= 1.2.0"
 
-terraform {
-  backend "s3" {
-    bucket = "your-bucket-name"
-    key    = "path/to/your/terraform.tfstate"
-    region = "us-east-1"
-  }
-}
-
-terraform {
-  required_version = ">= 1.2.0" # Specify your desired version here
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 4.0"
+      version = "~> 4.16"
     }
-    # Add other providers as needed
+    archive = {
+      source  = "hashicorp/archive"
+      version = ">= 2.0"
+    }
   }
+
+  backend "s3" {}
 }
 
 provider "aws" {
-    assume_role {
-        role_arn = "arn:aws:iam::${var.account_id}:role/TerraformDeploymentRole"
-    }
+  region = var.aws_region
+
+  assume_role {
+    role_arn     = "arn:aws:iam::${var.account_id}:role/TerraformDeploymentRole"
+    session_name = "terraform"
+  }
 }

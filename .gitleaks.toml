@@ -1,0 +1,14 @@
+title = "terraform_golden_path"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore Terraform local plugin cache and example placeholders"
+paths = [
+  '''\.terraform/''',
+  '''\.git/''',
+]
+regexes = [
+  '''arn:aws:iam::\$\{var\.account_id\}''',
+]

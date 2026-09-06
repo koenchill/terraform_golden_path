@@ -1,0 +1,10 @@
+severity:
+  - HIGH
+  - CRITICAL
+scan:
+  skip-dirs:
+    - .terraform
+    - .git
+misconfiguration:
+  terraform:
+    exclude-downloaded-modules: true
