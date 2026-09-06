@@ -1,3 +1,7 @@
+locals {
+  name_prefix = replace(replace(var.application_name, " ", "-"), "_", "-")
+}
+
 data "aws_s3_bucket" "artifacts" {
   bucket = var.bucket_id
 }
@@ -8,19 +12,50 @@ resource "aws_codecommit_repository" "this" {
   tags            = var.tags
 }
 
+resource "aws_cloudwatch_log_group" "plan" {
+  name              = "/codebuild/${local.name_prefix}-plan"
+  retention_in_days = 30
+  tags              = var.tags
+}
+
+resource "aws_cloudwatch_log_group" "apply" {
+  name              = "/codebuild/${local.name_prefix}-apply"
+  retention_in_days = 30
+  tags              = var.tags
+}
+
 resource "aws_codebuild_project" "plan" {
-  name         = "${var.application_name}-plan"
-  service_role = var.build_role_arn
-  tags         = var.tags
+  name           = "${local.name_prefix}-plan"
+  service_role   = var.build_role_arn
+  encryption_key = null
+  tags           = var.tags
 
   artifacts {
     type = "CODEPIPELINE"
   }
 
   environment {
-    compute_type = var.plan_environment.compute_type
-    image        = var.plan_environment.image
-    type         = var.plan_environment.type
+    compute_type                = var.plan_environment.compute_type
+    image                       = var.plan_environment.image
+    type                        = var.plan_environment.type
+    image_pull_credentials_type = "CODEBUILD"
+    privileged_mode             = false
+
+    environment_variable {
+      name  = "TF_IN_AUTOMATION"
+      value = "true"
+    }
+
+    environment_variable {
+      name  = "APPLICATION_NAME"
+      value = var.application_name
+    }
+  }
+
+  logs_config {
+    cloudwatch_logs {
+      group_name = aws_cloudwatch_log_group.plan.name
+    }
   }
 
   source {
@@ -30,7 +65,7 @@ resource "aws_codebuild_project" "plan" {
 }
 
 resource "aws_codebuild_project" "apply" {
-  name         = "${var.application_name}-apply"
+  name         = "${local.name_prefix}-apply"
   service_role = var.build_role_arn
   tags         = var.tags
 
@@ -39,9 +74,27 @@ resource "aws_codebuild_project" "apply" {
   }
 
   environment {
-    compute_type = var.apply_environment.compute_type
-    image        = var.apply_environment.image
-    type         = var.apply_environment.type
+    compute_type                = var.apply_environment.compute_type
+    image                       = var.apply_environment.image
+    type                        = var.apply_environment.type
+    image_pull_credentials_type = "CODEBUILD"
+    privileged_mode             = false
+
+    environment_variable {
+      name  = "TF_IN_AUTOMATION"
+      value = "true"
+    }
+
+    environment_variable {
+      name  = "APPLICATION_NAME"
+      value = var.application_name
+    }
+  }
+
+  logs_config {
+    cloudwatch_logs {
+      group_name = aws_cloudwatch_log_group.apply.name
+    }
   }
 
   source {
@@ -51,7 +104,7 @@ resource "aws_codebuild_project" "apply" {
 }
 
 resource "aws_codepipeline" "this" {
-  name     = "${var.application_name}-pipeline"
+  name     = "${local.name_prefix}-pipeline"
   role_arn = var.pipeline_role_arn
   tags     = var.tags
 
@@ -72,8 +125,9 @@ resource "aws_codepipeline" "this" {
       output_artifacts = ["source_output"]
 
       configuration = {
-        RepositoryName = aws_codecommit_repository.this.repository_name
-        BranchName     = var.branch
+        RepositoryName       = aws_codecommit_repository.this.repository_name
+        BranchName           = var.branch
+        PollForSourceChanges = "true"
       }
     }
   }
@@ -96,6 +150,25 @@ resource "aws_codepipeline" "this" {
     }
   }
 
+  dynamic "stage" {
+    for_each = var.enable_manual_approval ? [1] : []
+    content {
+      name = "Approve"
+
+      action {
+        name     = "ManualApproval"
+        category = "Approval"
+        owner    = "AWS"
+        provider = "Manual"
+        version  = "1"
+
+        configuration = {
+          CustomData = "Review the Terraform plan for ${var.application_name} before apply."
+        }
+      }
+    }
+  }
+
   stage {
     name = "Apply"
 
@@ -105,10 +178,11 @@ resource "aws_codepipeline" "this" {
       owner           = "AWS"
       provider        = "CodeBuild"
       version         = "1"
-      input_artifacts = ["plan_output"]
+      input_artifacts = ["source_output", "plan_output"]
 
       configuration = {
-        ProjectName = aws_codebuild_project.apply.name
+        ProjectName   = aws_codebuild_project.apply.name
+        PrimarySource = "source_output"
       }
     }
   }

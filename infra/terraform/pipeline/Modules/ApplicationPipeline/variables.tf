@@ -41,6 +41,11 @@ variable "branch" {
   default = "main"
 }
 
+variable "enable_manual_approval" {
+  type    = bool
+  default = true
+}
+
 variable "tags" {
   type    = map(string)
   default = {}

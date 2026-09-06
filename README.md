@@ -16,7 +16,7 @@ See [infra/README.md](infra/README.md) for the per-application evaluation.
 
 - `infra/terraform/modules/` — shared Terraform modules
 - `infra/terraform/stacks/` — one stack per application
-- `infra/terraform/pipeline/` — CodePipeline/CodeBuild
+- `infra/terraform/pipeline/` — CodePipeline/CodeBuild (former `EC_InfoEliteSec-Pipeline`)
 - `infra/docker/` — CI scanner image and compose
 - `infra/kubernetes/` — reserved; not a runtime for these apps
 - `.github/workflows/` — DevSecOps PR gates
