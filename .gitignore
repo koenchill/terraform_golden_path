@@ -1,12 +1,23 @@
 .terraform/
-.terraform.lock.hcl
 *.tfstate
 *.tfstate.*
+*.tfstate.backup
 crash.log
+crash.*.log
 override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
+.terraform.tfstate.lock.info
 .lark_cache_*.tmp
 .vscode/
 *.zip
+
+# Application data packs stay out of git. Commit only *.tfvars.example.
+*.tfvars
+!*.tfvars.example
+!infra/terraform/pipeline/terraform.tfvars
+backend.hcl
+!*.hcl.example
+secret.auto.tfvars.json
+apply.auto.tfvars.json

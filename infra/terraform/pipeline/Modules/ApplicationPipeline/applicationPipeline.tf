@@ -1,3 +1,6 @@
+# Legacy CodeCommit/CodePipeline module. Created only when
+# enable_legacy_codecommit_pipelines is true. GitHub Actions is the deploy path.
+
 data "aws_s3_bucket" "artifacts" {
   bucket = var.bucket_id
 }

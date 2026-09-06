@@ -22,22 +22,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  discover:
+    name: Discover stacks
+    runs-on: ubuntu-latest
+    outputs:
+      stacks: ${{ steps.list.outputs.stacks }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: list
+        run: echo "stacks=$(python scripts/discover_tf_stacks.py)" >> "$GITHUB_OUTPUT"
+
   terraform-validate:
     name: Terraform fmt and validate
+    needs: discover
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        stack:
-          - infra/terraform/stacks/EC_Archer
-          - infra/terraform/stacks/EC_Broadcom
-          - infra/terraform/stacks/EC_DBProtect
-          - infra/terraform/stacks/EC_IRTPortal
-          - infra/terraform/stacks/EC_SO_App
-          - infra/terraform/stacks/EC_SharedServices
-          - infra/terraform/stacks/EC_Tenable Nessus Sc
-          - infra/terraform/stacks/EC_Tenable Nessus-With-AMI
-          - infra/terraform/pipeline
+        stack: ${{ fromJSON(needs.discover.outputs.stacks) }}
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3

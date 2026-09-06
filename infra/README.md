@@ -5,8 +5,10 @@ Docker, Kubernetes, and Terraform live together here. Adoption is by need, not b
 | Technology | Role in this repo | Adopt now? |
 | --- | --- | --- |
 | **Terraform** | Source of truth for every application stack | **Yes** — already in use |
-| **Docker** | Reproducible DevSecOps scanners and CodeBuild images | **Yes — CI only** |
+| **Docker** | Reproducible DevSecOps scanners | **Yes — CI only** |
 | **Kubernetes** | Application runtime (EKS/pods) | **No** for current COTS/VM apps |
+
+GitHub is the application repository. GitHub Actions is the plan/apply runner. AWS CodeCommit and CodePipeline stay in `infra/terraform/pipeline/Modules/` only as an optional drain path.
 
 ## Per application
 
@@ -20,7 +22,7 @@ Docker, Kubernetes, and Terraform live together here. Adoption is by need, not b
 | SharedServices | Required (AMI + SGs) | No (AMIs, not container images) | No |
 | Tenable Security Center | Required (EC2) | No | No |
 | Tenable Nessus + AMI | Required (EC2 + AMI capture) | No | No |
-| InfoEliteSec Pipeline | Required (CodePipeline/CodeBuild) | Yes — CodeBuild `LINUX_CONTAINER` | No |
+| Platform pipeline | Required (OIDC role + state bucket) | CI scanner image only | No |
 
 Vendor products (Archer, Broadcom DLP, DBProtect, Tenable) are licensed VM appliances. Extra ENIs, RDP/SMB/Oracle ports, DLM snapshots, and AMI-from-instance are VM lifecycle tools. An EKS cluster would sit beside those VMs and would not replace them.
 
@@ -28,7 +30,7 @@ Vendor products (Archer, Broadcom DLP, DBProtect, Tenable) are licensed VM appli
 
 ```
 infra/
-  terraform/     # stacks, modules, pipeline
+  terraform/     # stacks, modules, GitHub OIDC platform stack
   docker/        # CI scanner image and local compose
   kubernetes/    # reserved; no cluster for current apps
 ```

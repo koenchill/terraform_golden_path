@@ -1,0 +1,10 @@
+github_owner      = "your-org"
+github_repository = "terraform_golden_path"
+
+github_default_branch     = "main"
+github_apply_environment  = "aws-terraform"
+github_actions_role_name  = "GitHubActionsTerraform"
+state_bucket_name         = "your-terraform-state-bucket"
+
+enable_legacy_codecommit_pipelines = false
+application_pipelines              = []

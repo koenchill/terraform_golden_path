@@ -6,13 +6,13 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 4.16"
     }
+    tls = {
+      source  = "hashicorp/tls"
+      version = ">= 4.0"
+    }
   }
 
-  backend "s3" {
-    bucket = "infosecgss-terraform-statefiles"
-    key    = "DevOps-pipeline/terraform.tfstate"
-    region = "us-east-1"
-  }
+  backend "s3" {}
 }
 
 provider "aws" {

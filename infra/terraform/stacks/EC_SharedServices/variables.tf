@@ -7,6 +7,17 @@ variable "account_id" {
   type = string
 }
 
+variable "assume_deployment_role" {
+  description = "Assume TerraformDeploymentRole. Set false when GitHub Actions OIDC already has deploy permissions in this account."
+  type        = bool
+  default     = true
+}
+
+variable "deployment_role_name" {
+  type    = string
+  default = "TerraformDeploymentRole"
+}
+
 variable "environment" {
   type    = string
   default = "development"
