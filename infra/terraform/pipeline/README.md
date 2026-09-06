@@ -1,27 +1,27 @@
 # Platform stack (GitHub-native)
 
-This stack no longer creates a CodeCommit repository per application. GitHub is the source of truth. GitHub Actions plans and applies Terraform using an IAM role assumed through GitHub OIDC.
-
-## What it creates
-
-- S3 bucket for remote state and plan artifacts
-- GitHub OIDC identity provider
-- `GitHubActionsTerraform` IAM role trusted only by this repository (`main`, pull requests, and the `aws-terraform` environment)
+This stack creates the remote-state bucket, the DynamoDB lock table, and the GitHub OIDC role used by Actions. It does not create a CodeCommit repository per application.
 
 CodeCommit, CodePipeline, and CodeBuild stay in `Modules/` for a drain period. They are created only when `enable_legacy_codecommit_pipelines = true`.
 
-## Bootstrap
+## First apply
+
+The S3 backend cannot be initialized before the bucket exists. Use the bootstrap script from the repo root:
 
 ```bash
-terraform init -backend=false
-terraform validate
-terraform init \
-  -backend-config="bucket=<state-bucket>" \
-  -backend-config="key=platform/terraform.tfstate" \
-  -backend-config="region=us-east-1"
-terraform apply
+python scripts/bootstrap_platform.py --yes
 ```
 
-Copy `output.github_actions_role_arn` into the GitHub Actions variable or secret `AWS_ROLE_ARN`. Create a GitHub Environment named `aws-terraform` with required reviewers before allowing apply.
+That applies this stack with a local backend, then migrates state to `platform/terraform.tfstate`. See [DEPLOY.md](../DEPLOY.md).
 
-Application data files (`*.tfvars`, backend keys, secrets) stay out of this repository. Inject them with `TF_VAR_*` on that environment or a short-lived var-file in the apply job.
+If `token.actions.githubusercontent.com` already exists in the account, set `github_oidc_provider_arn` instead of creating a second provider.
+
+## After bootstrap
+
+Copy these outputs into GitHub:
+
+- `github_actions_role_arn` → `AWS_ROLE_ARN`
+- `state_bucket_id` → `TF_STATE_BUCKET`
+- `state_lock_table_name` → `TF_STATE_LOCK_TABLE`
+
+Create the `aws-terraform` environment with required reviewers.

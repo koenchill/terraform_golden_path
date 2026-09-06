@@ -5,6 +5,10 @@ github_default_branch     = "main"
 github_apply_environment  = "aws-terraform"
 github_actions_role_name  = "GitHubActionsTerraform"
 state_bucket_name         = "your-terraform-state-bucket"
+state_lock_table_name     = "terraform-golden-path-locks"
+
+# Set this if the account already has token.actions.githubusercontent.com
+# github_oidc_provider_arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
 
 enable_legacy_codecommit_pipelines = false
 application_pipelines              = []

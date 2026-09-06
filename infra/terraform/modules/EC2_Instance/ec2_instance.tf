@@ -13,6 +13,12 @@ resource "aws_instance" "this" {
   iam_instance_profile   = var.instance_profile
   monitoring             = true
 
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "optional"
+    http_put_response_hop_limit = 2
+  }
+
   dynamic "root_block_device" {
     for_each = length(local.root_options) > 0 ? [local.root_options] : []
     content {

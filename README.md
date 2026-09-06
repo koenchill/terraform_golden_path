@@ -31,7 +31,7 @@ Required stack variables: `account_id`, `vpc_id` (or `networking.vpc_id`), insta
 | `.github/workflows/terraform.yml` | Terraform path changes | Discover stacks, fmt/validate, optional OIDC plan |
 | `.github/workflows/dast.yml` | Manual or scheduled | OWASP ZAP against a target URL |
 
-Apply is **manual**: `workflow_dispatch` on `terraform.yml` with `apply=true`, a stack path, and the `aws-terraform` environment. Set repository variables `AWS_ROLE_ARN` and `TF_STATE_BUCKET` after the platform stack is applied.
+Apply is **manual** on `main`: `workflow_dispatch` on `terraform.yml` with `apply=true`, a stack path, and the `aws-terraform` environment. First-time AWS setup is in [infra/terraform/DEPLOY.md](infra/terraform/DEPLOY.md).
 
 ## Local scan
 

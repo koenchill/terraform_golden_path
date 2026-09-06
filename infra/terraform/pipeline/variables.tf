@@ -55,9 +55,21 @@ variable "default_codebuild_environment" {
   }
 }
 
+variable "github_oidc_provider_arn" {
+  description = "Existing GitHub OIDC provider ARN. Leave empty to create token.actions.githubusercontent.com in this account."
+  type        = string
+  default     = ""
+}
+
 variable "state_bucket_name" {
   type    = string
   default = "infosecgss-terraform-statefiles"
+}
+
+variable "state_lock_table_name" {
+  description = "DynamoDB table used for Terraform state locking"
+  type        = string
+  default     = "terraform-golden-path-locks"
 }
 
 variable "tags" {

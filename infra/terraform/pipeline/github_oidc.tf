@@ -2,6 +2,10 @@ data "tls_certificate" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
 
+locals {
+  github_oidc_provider_arn = var.github_oidc_provider_arn != "" ? var.github_oidc_provider_arn : aws_iam_openid_connect_provider.github[0].arn
+}
+
 data "aws_iam_policy_document" "github_oidc_assume" {
   statement {
     sid     = "GitHubActionsOIDC"
@@ -9,7 +13,7 @@ data "aws_iam_policy_document" "github_oidc_assume" {
 
     principals {
       type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.github.arn]
+      identifiers = [local.github_oidc_provider_arn]
     }
 
     condition {
@@ -48,6 +52,17 @@ data "aws_iam_policy_document" "github_actions_terraform" {
   }
 
   statement {
+    sid = "StateLock"
+    actions = [
+      "dynamodb:DescribeTable",
+      "dynamodb:GetItem",
+      "dynamodb:PutItem",
+      "dynamodb:DeleteItem",
+    ]
+    resources = [aws_dynamodb_table.terraform_lock.arn]
+  }
+
+  statement {
     sid = "AssumeDeploymentRole"
     actions = [
       "sts:AssumeRole",
@@ -70,16 +85,24 @@ data "aws_iam_policy_document" "github_actions_terraform" {
       "events:*",
       "logs:*",
       "s3:*",
+      "dynamodb:*",
     ]
     resources = ["*"]
   }
 }
 
 resource "aws_iam_openid_connect_provider" "github" {
-  url             = "https://token.actions.githubusercontent.com"
-  client_id_list  = ["sts.amazonaws.com"]
-  thumbprint_list = [data.tls_certificate.github.certificates[0].sha1_fingerprint]
-  tags            = var.tags
+  count          = var.github_oidc_provider_arn == "" ? 1 : 0
+  url            = "https://token.actions.githubusercontent.com"
+  client_id_list = ["sts.amazonaws.com"]
+  thumbprint_list = distinct(concat(
+    [data.tls_certificate.github.certificates[0].sha1_fingerprint],
+    [
+      "6938fd4d98bab03faadb97b34396831e3780aea1",
+      "1c58a3a8518e8759bf075b76b750d4f2df264fcd",
+    ],
+  ))
+  tags = var.tags
 }
 
 resource "aws_iam_role" "github_actions" {
